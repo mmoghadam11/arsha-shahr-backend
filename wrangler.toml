@@ -7,3 +7,12 @@ binding = "DATABASE"
 database_name = "arsha-shahr-ofogh-db"
 database_id = "cc0fabd9-b0f4-41b3-9785-2bd916f86d06"
 migrations_dir = "drizzle/migrations"
+
+# تنظیمات غیرمحرمانه‌ی صندوقچه‌ی آروان
+# مقدارها را با اطلاعات پنل خودت جایگزین کن
+[vars]
+STORAGE_ENDPOINT = "https://s3.ir-thr-at1.arvanstorage.ir"
+STORAGE_REGION = "ir-thr-at1"
+STORAGE_BUCKET_NAME = "arsha-shahr-ofogh-media"
+# آدرس پایه‌ای که مرورگر برای نمایش فایل‌ها استفاده می‌کند (بدون / آخر)
+STORAGE_PUBLIC_BASE_URL = "https://arsha-shahr-ofogh-media.s3.ir-thr-at1.arvanstorage.ir"
