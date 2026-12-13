@@ -178,3 +178,16 @@ export const errorLogsTable = sqliteTable('error_logs', {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+// ---------------------------------------------------------
+// جدول تلاش‌های ناموفق ورود (برای جلوگیری از حدس زدن رمز)
+// ---------------------------------------------------------
+export const loginAttemptsTable = sqliteTable('login_attempts', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  // هش IP کلاینت؛ IP خام هرگز ذخیره نمی‌شود
+  clientHash: text('client_hash').notNull().unique(),
+  failedCount: integer('failed_count').notNull().default(0),
+  windowStartedAt: integer('window_started_at', { mode: 'timestamp' }).notNull(),
+  // اگر پر باشد تا این زمان اجازه‌ی تلاش ندارد
+  lockedUntil: integer('locked_until', { mode: 'timestamp' }),
+});

@@ -11,9 +11,22 @@ export type AppBindings = {
   // کلیدهای محرمانه (از .dev.vars یا wrangler secret)
   STORAGE_ACCESS_KEY: string;
   STORAGE_SECRET_KEY: string;
+
+  // راز امضای JWT ادمین (محرمانه)
+  JWT_SECRET: string;
+
+  // دامنه‌ی فرانت‌اند که اجازه‌ی ارسال درخواست همراه کوکی را دارد (از vars)
+  ALLOWED_ORIGIN: string;
 };
 
-// تایپ کل اپلیکیشن Hono (بعداً متغیرهای میدلور مثل ادمین لاگین‌شده هم اضافه می‌شود)
+// متغیرهایی که میدلور احراز هویت روی context می‌گذارد
+export type AppVariables = {
+  adminId: number;
+  adminUsername: string;
+};
+
+// تایپ کل اپلیکیشن Hono
 export type AppEnvironment = {
   Bindings: AppBindings;
+  Variables: AppVariables;
 };

@@ -14,5 +14,7 @@ migrations_dir = "drizzle/migrations"
 STORAGE_ENDPOINT = "https://s3.ir-thr-at1.arvanstorage.ir"
 STORAGE_REGION = "ir-thr-at1"
 STORAGE_BUCKET_NAME = "arsha-shahr-ofogh-media"
+# آدرس فرانت‌اند که اجازه‌ی صدا زدن API با کوکی را دارد (در توسعه‌ی محلی پورت ۳۰۰۰ نکست)
+ALLOWED_ORIGIN = "http://localhost:3000,https://arsha-shahr-ofogh-api.mahdiyar-moghadam11.workers.dev"
 # آدرس پایه‌ای که مرورگر برای نمایش فایل‌ها استفاده می‌کند (بدون / آخر)
 STORAGE_PUBLIC_BASE_URL = "https://arsha-shahr-ofogh-media.s3.ir-thr-at1.arvanstorage.ir"

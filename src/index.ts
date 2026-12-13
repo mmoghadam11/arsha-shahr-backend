@@ -3,11 +3,27 @@ import { cors } from 'hono/cors';
 import { sql } from 'drizzle-orm';
 import type { AppEnvironment } from './appTypes';
 import { createDatabaseClient } from './database/databaseClient';
+import adminAuthenticationRoutes from './routes/adminAuthenticationRoutes';
 
 const application = new Hono<AppEnvironment>();
 
-// در فاز توسعه همه‌ی originها آزاد است؛ در مرحله‌ی استقرار به دامنه‌ی خودمان محدودش می‌کنیم
-application.use('/api/*', cors());
+// CORS فقط برای آدرس‌های فرانت‌اند خودمان (لیست جداشده با کاما در ALLOWED_ORIGIN)
+// چون دیگر کوکی نداریم، credentials لازم نیست و فقط هدر Authorization باید مجاز باشد
+// چون مقدار از env می‌آید، میدلور را داخل هر درخواست می‌سازیم
+application.use('/api/*', (context, next) => {
+  const allowedOriginList = context.env.ALLOWED_ORIGIN.split(',')
+    .map((allowedOrigin) => allowedOrigin.trim())
+    .filter((allowedOrigin) => allowedOrigin.length > 0);
+
+  const corsMiddleware = cors({
+    // اگر origin درخواست در لیست بود همان را برمی‌گردانیم، وگرنه هدر CORS ست نمی‌شود
+    origin: (requestOrigin) =>
+      allowedOriginList.includes(requestOrigin) ? requestOrigin : '',
+    allowHeaders: ['Content-Type', 'Authorization'],
+    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  });
+  return corsMiddleware(context, next);
+});
 
 // مسیر ساده برای اطمینان از زنده بودن ورکر و دیتابیس
 application.get('/api/health', async (context) => {
@@ -19,5 +35,8 @@ application.get('/api/health', async (context) => {
     return context.json({ status: 'error', database: 'down' }, 500);
   }
 });
+
+// مسیرهای ورود ادمین
+application.route('/api/admin/auth', adminAuthenticationRoutes);
 
 export default application;
