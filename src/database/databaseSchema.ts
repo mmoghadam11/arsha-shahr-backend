@@ -29,6 +29,12 @@ export const projectsTable = sqliteTable('projects', {
   status: text('status', { enum: ['planned', 'in_progress', 'completed'] })
     .notNull()
     .default('in_progress'),
+  // مشخصات اختیاری پروژه
+  unitCount: integer('unit_count'),
+  areaSquareMeters: integer('area_square_meters'),
+  // تاریخ شروع و پایان (میلادی، فرمت YYYY-MM-DD)؛ نمایش به شمسی در فرانت انجام می‌شود
+  startDate: text('start_date'),
+  endDate: text('end_date'),
   coverImageKey: text('cover_image_key'),
   // فیلم اختیاری است؛ بعضی پروژه‌ها ندارند
   videoKey: text('video_key'),

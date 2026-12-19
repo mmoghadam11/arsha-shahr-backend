@@ -15,6 +15,13 @@
       "when": 1797098291053,
       "tag": "0001_low_goblin_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797723607059,
+      "tag": "0002_aspiring_spot",
+      "breakpoints": true
     }
   ]
 }
