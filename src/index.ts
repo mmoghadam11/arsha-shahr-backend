@@ -4,6 +4,9 @@ import { sql } from 'drizzle-orm';
 import type { AppEnvironment } from './appTypes';
 import { createDatabaseClient } from './database/databaseClient';
 import adminAuthenticationRoutes from './routes/adminAuthenticationRoutes';
+import adminProjectRoutes from './routes/adminProjectRoutes';
+import adminUploadRoutes from './routes/adminUploadRoutes';
+import publicProjectRoutes from './routes/publicProjectRoutes';
 
 const application = new Hono<AppEnvironment>();
 
@@ -36,7 +39,12 @@ application.get('/api/health', async (context) => {
   }
 });
 
-// مسیرهای ورود ادمین
+// مسیرهای عمومی پروژه‌ها
+application.route('/api/projects', publicProjectRoutes);
+
+// مسیرهای ادمین
 application.route('/api/admin/auth', adminAuthenticationRoutes);
+application.route('/api/admin/projects', adminProjectRoutes);
+application.route('/api/admin/uploads', adminUploadRoutes);
 
 export default application;

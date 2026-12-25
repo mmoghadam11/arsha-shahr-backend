@@ -10,7 +10,8 @@
     "db:migrate:local": "wrangler d1 migrations apply arsha-shahr-ofogh-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply arsha-shahr-ofogh-db --remote",
     "admin:create:local": "node scripts/createFirstAdminScript.mjs",
-    "admin:create:remote": "node scripts/createFirstAdminScript.mjs --remote"
+    "admin:create:remote": "node scripts/createFirstAdminScript.mjs --remote",
+    "storage:cors": "node scripts/configureBucketCorsScript.mjs"
   },
   "keywords": [],
   "author": "",
