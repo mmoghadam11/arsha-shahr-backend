@@ -21,6 +21,7 @@ export type ProjectInput = {
   areaSquareMeters: number | null;
   startDate: string | null;
   endDate: string | null;
+  virtualTourUrl: string | null;
   coverImageKey: string | null;
   videoKey: string | null;
 };
@@ -37,6 +38,11 @@ const MAXIMUM_AREA_SQUARE_METERS = 100000000;
 // بازه‌ی منطقی سال برای تاریخ پروژه (میلادی)
 const MINIMUM_PROJECT_YEAR = 1900;
 const MAXIMUM_PROJECT_YEAR = 2200;
+
+// تور مجازی داخل iframe نمایش داده می‌شود؛ فقط از این میزبان‌ها پذیرفته می‌شود
+// (پسوند نام دامنه). اگر تورها را روی دامنه‌ی دیگری گذاشتی، اینجا اضافه کن
+const ALLOWED_VIRTUAL_TOUR_HOST_SUFFIXES = ['.arvanstorage.ir'];
+const MAXIMUM_VIRTUAL_TOUR_URL_LENGTH = 500;
 
 function invalidResult(errorMessage: string): ProjectInputValidationResult {
   return { isValid: false, errorMessage };
@@ -110,6 +116,60 @@ function readOptionalIsoDate(rawValue: unknown): { isValid: boolean; dateText: s
     return { isValid: false, dateText: null };
   }
   return { isValid: true, dateText: rawValue };
+}
+
+type OptionalVirtualTourUrlResult =
+  | { isValid: true; tourUrl: string | null }
+  | { isValid: false; errorMessage: string };
+
+// آدرس تور مجازی اختیاری؛ فقط https، میزبان مجاز و فایل .htm یا .html
+function readOptionalVirtualTourUrl(rawValue: unknown): OptionalVirtualTourUrlResult {
+  if (rawValue === undefined || rawValue === null || rawValue === '') {
+    return { isValid: true, tourUrl: null };
+  }
+  if (typeof rawValue !== 'string') {
+    return { isValid: false, errorMessage: 'آدرس تور مجازی نامعتبر است.' };
+  }
+
+  const trimmedUrlText = rawValue.trim();
+  if (trimmedUrlText.length === 0) return { isValid: true, tourUrl: null };
+  if (trimmedUrlText.length > MAXIMUM_VIRTUAL_TOUR_URL_LENGTH) {
+    return { isValid: false, errorMessage: 'آدرس تور مجازی خیلی بلند است.' };
+  }
+
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(trimmedUrlText);
+  } catch {
+    return { isValid: false, errorMessage: 'آدرس تور مجازی یک لینک معتبر نیست.' };
+  }
+
+  if (parsedUrl.protocol !== 'https:') {
+    return { isValid: false, errorMessage: 'آدرس تور مجازی باید با https شروع شود.' };
+  }
+  if (parsedUrl.username !== '' || parsedUrl.password !== '' || parsedUrl.port !== '') {
+    return { isValid: false, errorMessage: 'آدرس تور مجازی نباید نام کاربری یا پورت داشته باشد.' };
+  }
+
+  const hostName = parsedUrl.hostname.toLowerCase();
+  const isHostAllowed = ALLOWED_VIRTUAL_TOUR_HOST_SUFFIXES.some((hostSuffix) =>
+    hostName.endsWith(hostSuffix),
+  );
+  if (!isHostAllowed) {
+    return {
+      isValid: false,
+      errorMessage: 'آدرس تور مجازی باید روی صندوقچه‌ی آروان (دامنه‌ی مجاز) باشد.',
+    };
+  }
+
+  if (!/\.html?$/i.test(parsedUrl.pathname)) {
+    return {
+      isValid: false,
+      errorMessage: 'آدرس تور مجازی باید به فایل index.htm یا index.html ختم شود.',
+    };
+  }
+
+  return { isValid: true, tourUrl: parsedUrl.toString() };
 }
 
 export function validateProjectInput(rawBody: unknown): ProjectInputValidationResult {
@@ -187,6 +247,11 @@ export function validateProjectInput(rawBody: unknown): ProjectInputValidationRe
     return invalidResult('تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.');
   }
 
+  const virtualTourResult = readOptionalVirtualTourUrl(body.virtualTourUrl);
+  if (!virtualTourResult.isValid) {
+    return invalidResult(virtualTourResult.errorMessage);
+  }
+
   const coverImageResult = readOptionalObjectKey(body.coverImageKey, 'image');
   if (!coverImageResult.isValid) return invalidResult('کلید تصویر شاخص نامعتبر است.');
 
@@ -208,6 +273,7 @@ export function validateProjectInput(rawBody: unknown): ProjectInputValidationRe
       areaSquareMeters: areaResult.value,
       startDate: startDateResult.dateText,
       endDate: endDateResult.dateText,
+      virtualTourUrl: virtualTourResult.tourUrl,
       coverImageKey: coverImageResult.objectKey,
       videoKey: videoResult.objectKey,
     },

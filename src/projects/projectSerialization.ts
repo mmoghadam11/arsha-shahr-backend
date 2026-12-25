@@ -33,6 +33,7 @@ export function serializeProjectSummary(
     endDate: projectRow.endDate,
     coverImageUrl: buildOptionalFileUrl(storageBindings, projectRow.coverImageKey),
     hasVideo: projectRow.videoKey !== null,
+    hasVirtualTour: projectRow.virtualTourUrl !== null,
     createdAt: projectRow.createdAt,
   };
 }
@@ -47,6 +48,7 @@ export function serializeProjectDetail(
     ...serializeProjectSummary(storageBindings, projectRow),
     description: projectRow.description,
     videoUrl: buildOptionalFileUrl(storageBindings, projectRow.videoKey),
+    virtualTourUrl: projectRow.virtualTourUrl,
     images: imageRows.map((imageRow) => ({
       id: imageRow.id,
       url: buildPublicFileUrl(storageBindings, imageRow.imageKey),
@@ -95,6 +97,7 @@ export function serializeAdminProjectDetail(
     coverImageKey: projectRow.coverImageKey,
     videoKey: projectRow.videoKey,
     videoUrl: buildOptionalFileUrl(storageBindings, projectRow.videoKey),
+    virtualTourUrl: projectRow.virtualTourUrl,
     images: imageRows.map((imageRow) => serializeAdminImage(storageBindings, imageRow)),
   };
 }

@@ -1,0 +1,1 @@
+ALTER TABLE `projects` ADD `virtual_tour_url` text;

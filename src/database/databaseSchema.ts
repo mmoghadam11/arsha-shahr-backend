@@ -35,6 +35,8 @@ export const projectsTable = sqliteTable('projects', {
   // تاریخ شروع و پایان (میلادی، فرمت YYYY-MM-DD)؛ نمایش به شمسی در فرانت انجام می‌شود
   startDate: text('start_date'),
   endDate: text('end_date'),
+  // آدرس کامل فایل index.htm تور مجازی (3DVista) که مستقیم روی صندوقچه بارگذاری شده؛ اختیاری
+  virtualTourUrl: text('virtual_tour_url'),
   coverImageKey: text('cover_image_key'),
   // فیلم اختیاری است؛ بعضی پروژه‌ها ندارند
   videoKey: text('video_key'),
