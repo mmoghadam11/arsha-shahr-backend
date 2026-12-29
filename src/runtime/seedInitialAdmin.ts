@@ -3,7 +3,7 @@ import { adminsTable } from '../database/databaseSchema';
 import { hashPasswordForStorage } from '../security/passwordHashing';
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,32}$/;
-const MINIMUM_PASSWORD_LENGTH = 10;
+const MINIMUM_PASSWORD_LENGTH = 4;
 
 // اگر هیچ ادمینی در دیتابیس نباشد، با متغیرهای محیطی یکی می‌سازد.
 // بعد از اولین اجرا این دو متغیر را از پنل پاک کن.
