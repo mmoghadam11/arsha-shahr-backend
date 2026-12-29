@@ -18,6 +18,7 @@ import {
     getRemainingLockSeconds,
     registerFailedLoginAttempt,
 } from '../security/loginRateLimiter';
+import { readClientIpAddress } from '../security/clientIpAddress';
 
 const MAXIMUM_USERNAME_LENGTH = 64;
 // سقف طول رمز، تا کسی با رمزهای بسیار طولانی ورکر را درگیر نکند
@@ -53,7 +54,11 @@ adminAuthenticationRoutes.post('/login', async (context) => {
     const databaseClient = createDatabaseClient(context.env.DATABASE);
 
     // کلاینت را با هش IP شناسایی می‌کنیم (در توسعه‌ی محلی ممکن است هدر IP نباشد)
-    const clientIpAddress = context.req.header('CF-Connecting-IP') ?? 'unknown-client';
+    const clientIpAddress = readClientIpAddress(
+        context.req.raw.headers,
+        context.env.TRUSTED_PROXY_HOPS,
+        context.env.SOCKET_REMOTE_ADDRESS,
+    );
     const clientHash = await createClientHash(
         context.env.JWT_SECRET,
         'admin-login',

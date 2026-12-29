@@ -7,7 +7,8 @@ const MAXIMUM_ALLOWED_ITERATIONS = 100000;
 export const DUMMY_PASSWORD_HASH = `${PASSWORD_HASH_ALGORITHM_NAME}$${MAXIMUM_ALLOWED_ITERATIONS}$${'0'.repeat(32)}$${'0'.repeat(64)}`;
 
 // تبدیل رشته‌ی hex به بایت‌ها؛ اگر hex معتبر نباشد null برمی‌گرداند
-function convertHexToBytes(hexText: string): Uint8Array | null {
+// نوع برگشتی صریحاً Uint8Array<ArrayBuffer> است، چون crypto.subtle فقط همین را به‌عنوان salt می‌پذیرد
+function convertHexToBytes(hexText: string): Uint8Array<ArrayBuffer> | null {
   if (hexText.length === 0 || hexText.length % 2 !== 0) return null;
   if (!/^[0-9a-fA-F]+$/.test(hexText)) return null;
 
